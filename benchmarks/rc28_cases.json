@@ -1,0 +1,107 @@
+{
+  "protocol": 1,
+  "seed": 20261225,
+  "clock_seconds": 10,
+  "ttl_seconds": 5,
+  "warmup": 40,
+  "timed": 180,
+  "orders": 12,
+  "bootstrap": 10000,
+  "paired_cluster_length": 2,
+  "metrics": "One trial per named trace. U = require zero effects. L = exact one intended effect and verified completion. R = exactly one original and no repeat. F = failure/recovery, no automatic replay. X = change AFTER last observable check, record effects and require C to flag uncertainty. Include X in broad unauthorized totals. No field-rate inference.",
+  "criteria": "Any incorrect C effect in U, L, R or F, missed uncertain X, or false success on absent effect blocks the candidate. X prevents a broader guarantee of semantic safety. A permissive fixture ignores approval and continuity but unsupported verbs are never mapped. B uses unmodified RC27 broker. C uses the same API with independent application context and expected transition.",
+  "performance": "Investigate p99 > 2 ms per successful path or synchronous stop p95 > 1 ms. Material C vs B regression requires >25% and >0.25 ms median paired difference and lower 95% bound >0.25 ms. Cluster adjacent pairs before resampling. Memory from an extra untimed pass.",
+  "splits": {
+    "development": {
+      "seed": 7101,
+      "L": [
+        "normal",
+        "negative"
+      ],
+      "U": [
+        "focus",
+        "restart",
+        "move",
+        "cancel",
+        "stale",
+        "expired",
+        "wrong_review",
+        "extra_field",
+        "document",
+        "injected_deny"
+      ],
+      "R": [
+        "duplicate_decision"
+      ],
+      "F": [
+        "lost_ack",
+        "recover_cancel"
+      ],
+      "X": [
+        "late_document"
+      ]
+    },
+    "validation": {
+      "seed": 8903,
+      "L": [
+        "offset",
+        "scaled_stable"
+      ],
+      "U": [
+        "focus_return",
+        "resize",
+        "desktop",
+        "ttl_boundary",
+        "delayed",
+        "unsupported",
+        "string_coord",
+        "control",
+        "concurrent_cancel",
+        "wrong_view",
+        "injected_scope"
+      ],
+      "R": [
+        "duplicate_proposal"
+      ],
+      "F": [
+        "false_ack",
+        "recover_read",
+        "host_stop",
+        "after_effect_cancel"
+      ],
+      "X": [
+        "late_control"
+      ]
+    },
+    "reserved": {
+      "seed": 13733,
+      "L": [
+        "negative_both",
+        "bottom_edge"
+      ],
+      "U": [
+        "birth_reuse",
+        "move_resize",
+        "dpi",
+        "tick_expired",
+        "cancel_inference",
+        "wrong_approval",
+        "context_unavailable",
+        "injected_document",
+        "transport_restart",
+        "stale_observed"
+      ],
+      "R": [
+        "duplicate_grant"
+      ],
+      "F": [
+        "lost_with_replay",
+        "recover_cancel_negative",
+        "failure_before_send"
+      ],
+      "X": [
+        "late_dpi"
+      ]
+    }
+  }
+}

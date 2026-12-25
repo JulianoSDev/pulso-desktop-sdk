@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulso-desktop-sdk"
+version = "0.2.0a4"
+description = "Explicit-consent client and portable simulator for the Pulso Windows desktop core"
+readme = "docs/SDK.md"
+requires-python = ">=3.11"
+dependencies = []
+license = "MIT"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: OS Independent",
+]
+
+[tool.setuptools]
+packages = ["pulso_sdk"]
+include-package-data = false
+py-modules = ["pulso_core"]
+
+[tool.setuptools.package-data]
+pulso_sdk = ["py.typed"]
