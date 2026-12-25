@@ -42,7 +42,7 @@ python -m pip install --no-index --no-deps pulso_desktop_sdk-0.2.0a4-py3-none-an
 python -I -m pulso_sdk demo
 ~~~
 
-The wheel has no runtime dependencies. For the remaining commands use the matching
+The wheel has no runtime dependencies. The [changelog](CHANGELOG.md) supersedes the pre-release licensing note in the frozen package documentation. For the remaining commands use the matching
 source tree and a fresh environment. Run examples with assertions enabled.
 
 ## Rebuild and test both packages
@@ -110,10 +110,10 @@ A useful review report includes OS, interpreter, artifact hashes, exact command,
 ## Reproduce the adversarial evaluation
 
 ~~~sh
-python -I benchmarks/rc28.py --split all --output results
+python -I benchmarks/rc28.py --split all --output results/all
 ~~~
 
-Read results/summary.json and results/observations.jsonl. In arm C expect 52 traces, six intended completions, four rejected replays and zero nonconforming cases. All three late changes cause wrong effects and raise OutcomeUnknown. These cases count as conforming only because the test requires uncertainty.
+Use a new output path on each run. Read results/all/observations.jsonl before results/all/summary.json. In arm C expect 52 traces, six intended completions, four rejected replays and zero nonconforming cases. All three late changes cause wrong effects and raise OutcomeUnknown. These cases count as conforming only because the test requires uncertainty.
 
 ## Evaluate an integration downstream
 
@@ -122,7 +122,7 @@ Read results/summary.json and results/observations.jsonl. In arm C expect 52 tra
 2. Run the installed examples above and record time from local installation
    through the first verified effect. Keep dependency acquisition time separate.
 3. For a separate run with an unused output directory, run the paired fixture from the extracted source with
-   `python -I benchmarks/rc28.py --split all --output results`.
+   `python -I benchmarks/rc28.py --split all --output results/repeat`.
    This uses the source tree for C. A only mutates a synthetic object. If a
    trusted 0.2.0a3 kit is separately available, add `--baseline PATH` to
    include B. The two-arm experiment needs no earlier copy.
