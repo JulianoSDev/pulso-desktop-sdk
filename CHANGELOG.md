@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0a5 · 2026-12-25
+
+Correct the packaged MIT review status and add repository, issue and guide
+links to the metadata. No runtime behavior change. The source checkout adds
+an [MCP disconnect example](docs/MCP_DISCONNECT.md) and a gated PyPI workflow.
+The a4 tag and assets remain unchanged.
+
 ## 0.2.0a4 · 2026-12-25
 
 First public alpha. Includes one-use proposals, host decisions, revocation,

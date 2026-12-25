@@ -1,0 +1,158 @@
+name: Verify and publish reviewed SDK
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact reviewed PEP 440 version without v
+        type: string
+        required: true
+      publish:
+        description: Publish to PyPI after environment approval
+        type: boolean
+        default: false
+permissions: {}
+concurrency: pypi-release
+
+jobs:
+  audit:
+    if: github.repository == 'JulianoSDev/pulso-desktop-sdk' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Require exact release tag, source and version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          test "$VERSION" = 0.2.0a5
+          test "$(git rev-parse "refs/tags/v$VERSION^{commit}")" = "$GITHUB_SHA"
+          python -c 'import os,tomllib,pulso_sdk; assert tomllib.load(open("pyproject.toml","rb"))["project"]["version"] == os.environ["VERSION"] == pulso_sdk.__version__'
+          python scripts/release_check.py
+      - name: Scan history with verified Gitleaks
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o scan.tgz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  scan.tgz" | sha256sum -c -
+          tar xzf scan.tgz gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" git --redact --log-opts="--all"
+      - name: Audit build and locked tutorial dependencies
+        run: |
+          python -m pip install pip-audit==2.10.1
+          pip-audit --disable-pip --no-deps -r requirements-build.txt
+          pip-audit --disable-pip --no-deps -r requirements-mcp.txt
+
+  build:
+    needs: audit
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.14'
+      - run: python -m pip install pip==26.3.1 -r requirements-build.txt
+      - run: 'python -m pip download --only-binary=:all: -r requirements-build.txt -d build-wheels'
+      - run: python scripts/build_release.py --wheelhouse build-wheels --output dist
+      - name: Compare both rebuilds to reviewed release
+        shell: bash
+        run: |
+          cd dist
+          sha256sum -c ../release.sha256
+          cmp SHA256SUMS ../release.sha256
+      - run: python -m pip install twine==7.0.0
+      - run: python -m twine check --strict dist/*.whl dist/*.tar.gz
+      - run: python -m venv tutorial
+      - run: 'tutorial/Scripts/python -m pip install --only-binary=:all: --require-hashes -r requirements-mcp.txt'
+      - run: tutorial/Scripts/python -m pip install --no-index --find-links dist pulso-desktop-sdk==0.2.0a5
+      - run: tutorial/Scripts/python -m pip check
+      - run: tutorial/Scripts/python -I examples/mcp_disconnect.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: reviewed
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    if: inputs.publish
+    needs: build
+    environment: pypi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: reviewed
+          path: dist
+      - name: Reject extra or changed files before upload
+        run: |
+          cd dist
+          test "$(find . -mindepth 1 | wc -l)" = 2
+          sha256sum -c - <<'SUMS'
+          0b784fa8a2ee1d5767a2b9ac3accfb5c628c92fa4f5047520e96eed4edeb71fa  pulso_desktop_sdk-0.2.0a5-py3-none-any.whl
+          ea30a02cfd41dcd2920ea73be603d28a0ed8917c030132f8c36b19640ec2080d  pulso_desktop_sdk-0.2.0a5.tar.gz
+          SUMS
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          attestations: true
+          verify-metadata: true
+
+  registry:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ['3.11', '3.14']
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify registry files, installation and import origin
+        env:
+          PIP_INDEX_URL: https://pypi.org/simple
+          PIP_NO_CACHE_DIR: '1'
+          PIP_REPORT: install.json
+        run: |
+          python -m venv clean
+          source clean/bin/activate
+          for attempt in {1..10}; do
+            python -m pip install --pre pulso-desktop-sdk && break
+            sleep 12
+          done
+          python -m pip check
+          python -I - <<'PY'
+          import json, pathlib, sys, urllib.request, importlib.metadata as md
+          import pulso_sdk, pulso_core
+          wheel = "0b784fa8a2ee1d5767a2b9ac3accfb5c628c92fa4f5047520e96eed4edeb71fa"
+          source = "ea30a02cfd41dcd2920ea73be603d28a0ed8917c030132f8c36b19640ec2080d"
+          info = json.load(urllib.request.urlopen("https://pypi.org/pypi/pulso-desktop-sdk/0.2.0a5/json"))
+          assert {u["digests"]["sha256"] for u in info["urls"]} == {wheel, source}
+          row, = json.load(open("install.json"))["install"]
+          assert row["download_info"]["archive_info"]["hashes"]["sha256"] == wheel
+          dist = md.distribution("pulso-desktop-sdk")
+          assert dist.version == pulso_sdk.__version__ == "0.2.0a5"
+          for module in (pulso_sdk, pulso_core):
+              path = pathlib.Path(module.__file__).resolve()
+              assert path.is_relative_to(pathlib.Path(sys.prefix).resolve())
+              assert path in {p.locate().resolve() for p in dist.files}
+              print(dist.version, path)
+          PY
+          python -I -m pulso_sdk demo

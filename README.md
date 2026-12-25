@@ -2,14 +2,30 @@
 
 A provider-neutral authorization and verification layer for desktop actions proposed by AI agents.
 
-**0.2.0a4 · alpha · Python 3.11–3.14 · [MIT](LICENSE)**
+**0.2.0a5 · alpha · Python 3.11–3.14 · [MIT](LICENSE)**
 
 Suppose a planner selects a button. While it is thinking, the document changes.
 The window can stay in exactly the same place. A trusted host can bind the proposal
 to the original document, require a separate decision, then verify the expected
 change against application state. The planner gets no approval tool.
 
-## Quickstart
+## Install in a fresh environment
+
+Use Python 3.12. Create a virtual environment with `python -m venv .venv` and
+activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or
+`source .venv/bin/activate` in a POSIX shell. Run from outside the source tree.
+
+~~~sh
+python -m pip install "https://github.com/JulianoSDev/pulso-desktop-sdk/releases/download/v0.2.0a5/pulso_desktop_sdk-0.2.0a5-py3-none-any.whl#sha256=0b784fa8a2ee1d5767a2b9ac3accfb5c628c92fa4f5047520e96eed4edeb71fa"
+python -I -m pulso_sdk demo
+~~~
+
+The hash pins the GitHub release. For a real approval prompt, run
+`python -I examples/host_review.py` from the matching checkout with the wheel
+installed. Try denying first. See the [MCP disconnect tutorial](docs/MCP_DISCONNECT.md)
+for a five-case SQLite test, the threat model and troubleshooting.
+
+## Quickstart from source
 
 From the root of a fresh checkout or extracted source ZIP, run these commands
 with Python 3.11–3.14. No install, API key or desktop access is required.
@@ -38,11 +54,11 @@ Verify the SHA-256 before installation. In a fresh Python 3.12 virtual environme
 from the directory containing the wheel, run
 
 ~~~sh
-python -m pip install --no-index --no-deps pulso_desktop_sdk-0.2.0a4-py3-none-any.whl
+python -m pip install --no-index --no-deps pulso_desktop_sdk-0.2.0a5-py3-none-any.whl
 python -I -m pulso_sdk demo
 ~~~
 
-The wheel has no runtime dependencies. The [changelog](CHANGELOG.md) supersedes the pre-release licensing note in the frozen package documentation. For the remaining commands use the matching
+The wheel has no runtime dependencies. For the remaining commands use the matching
 source tree and a fresh environment. Run examples with assertions enabled.
 
 ## Rebuild and test both packages
@@ -55,7 +71,7 @@ python -m pip install --upgrade pip==26.3.1
 python -m pip install -r requirements-build.txt
 python -m pip download --only-binary=:all: --dest build-wheels -r requirements-build.txt
 python scripts/build_release.py --wheelhouse build-wheels --output dist
-python -m pip install --no-index --no-deps --pre --find-links dist pulso-desktop-sdk==0.2.0a4
+python -m pip install --no-index --no-deps --pre --find-links dist pulso-desktop-sdk==0.2.0a5
 python -I -m pulso_sdk demo
 python -I examples/agent_loop.py
 python -I examples/host_review.py
@@ -88,7 +104,7 @@ Start with the [MCP and Qt reference integration](docs/MCP_QT.md) for a real wid
 Use a separate Python 3.12 environment with the same wheel. Keep dist/ from the build, or place the verified release wheel there. Only dependency installation requires a package source. The four demos run locally without API keys, live desktop input or external services.
 
 ~~~sh
-python -m pip install --no-index --no-deps --pre --find-links dist pulso-desktop-sdk==0.2.0a4
+python -m pip install --no-index --no-deps --pre --find-links dist pulso-desktop-sdk==0.2.0a5
 python -m pip install -r requirements-integrations.txt
 python -m pip check
 python -I examples/anthropic_computer_use.py

@@ -19,6 +19,7 @@ their notices in your own environment before bundling anything.
 | Build | pyproject-hooks | 1.3.3 | MIT |
 | Offline example | anthropic | 2.25.0 | Apache-2.0 |
 | Offline HTTP peer | httpx2 | 2.18.2 | BSD-3-Clause |
+| Offline example | mcp-types | 2.4.1 | MIT |
 | Offline example | mcp | 2.4.1 | MIT |
 | Offline example | openai | 3.76.1 | Apache-2.0 |
 | Offscreen example | PySide6-Essentials | 6.12.1 | LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only |

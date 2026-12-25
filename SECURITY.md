@@ -1,6 +1,6 @@
 # Security policy for the Pulso Desktop SDK
 
-Report issues in 0.2.0a4. Earlier versions are unsupported. Keep evaluation inside the simulator or an isolated
+Report issues in 0.2.0a4 or 0.2.0a5. Earlier versions are unsupported. Keep evaluation inside the simulator or an isolated
 test fixture. Never use an active desktop, personal account or production credential.
 A Python library cannot isolate a hostile host. Any code with access to the transport
 can bypass the approval API. Restrict the planner to observations and proposals.

@@ -1,6 +1,6 @@
 # Pulso Desktop SDK
 
-**Python 3.11+ · 0.2.0a4 · experimental.** A portable, standard-library-only host API for reviewing a single desktop action. Use the same agent adapter with the in-memory simulator or the matching Windows core. The package contains neither an executable nor a model client.
+**Python 3.11+ · 0.2.0a5 · experimental.** A portable, standard-library-only host API for reviewing a single desktop action. Use the same agent adapter with the in-memory simulator or the matching Windows core. The package contains neither an executable nor a model client.
 
 ## Install and try
 
@@ -180,4 +180,4 @@ Native v2 installs physical-input hooks and queries foreground identity. It does
 
 ### Compatibility
 
-The package follows semantic versioning with PEP 440 prerelease spelling. Pin the exact alpha. Minor versions may break protocols before 1.0. The v1 client cannot provide the new binding guarantees. Registry publication and MIT distribution rights remain subject to maintainer review.
+The package follows semantic versioning with PEP 440 prerelease spelling. Pin the exact alpha. Minor versions may break protocols before 1.0. The v1 client cannot provide the new binding guarantees. The standalone SDK is distributed under the [MIT license](https://github.com/JulianoSDev/pulso-desktop-sdk/blob/v0.2.0a5/LICENSE).
