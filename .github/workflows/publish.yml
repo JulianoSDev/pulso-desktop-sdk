@@ -32,9 +32,9 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          test "$VERSION" = 0.2.0a5
+          test "$VERSION" = 0.3.0a1
           tag="refs/tags/v$VERSION^{commit}"
-          test "$(git rev-parse "$tag")" = 09ee5081bfb29dff8c5a0dab03ca571a2026e536
+          test "$(git rev-parse "$tag")" = 7f909c3238777b6d77dc3b4f2454cea82a20fdf1
           git diff --exit-code "$tag" "$GITHUB_SHA" -- . ':(exclude).github/workflows/publish.yml'
           python -c 'import os,tomllib,pulso_sdk; assert tomllib.load(open("pyproject.toml","rb"))["project"]["version"] == os.environ["VERSION"] == pulso_sdk.__version__'
           python scripts/release_check.py
@@ -86,7 +86,7 @@ jobs:
       - run: python -m twine check --strict dist/*.whl dist/*.tar.gz
       - run: python -m venv tutorial
       - run: 'tutorial/Scripts/python -m pip install --only-binary=:all: --require-hashes -r requirements-mcp.txt'
-      - run: tutorial/Scripts/python -m pip install --no-index --find-links dist pulso-desktop-sdk==0.2.0a5
+      - run: tutorial/Scripts/python -m pip install --no-index --find-links dist pulso-desktop-sdk==0.3.0a1
       - run: tutorial/Scripts/python -m pip check
       - run: tutorial/Scripts/python -I examples/mcp_disconnect.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -116,8 +116,8 @@ jobs:
           cd dist
           test "$(find . -mindepth 1 | wc -l)" = 2
           sha256sum -c - <<'SUMS'
-          0b784fa8a2ee1d5767a2b9ac3accfb5c628c92fa4f5047520e96eed4edeb71fa  pulso_desktop_sdk-0.2.0a5-py3-none-any.whl
-          ea30a02cfd41dcd2920ea73be603d28a0ed8917c030132f8c36b19640ec2080d  pulso_desktop_sdk-0.2.0a5.tar.gz
+          c9762ade4e5b82b0d1df1b7c932b2c085dd1610406f89e3ad690320688ab7f3b  pulso_desktop_sdk-0.3.0a1-py3-none-any.whl
+          1d290b3fa7d4655885ca7dd0627c7b79034c5e25dd2675b094be0a4f4aa5685a  pulso_desktop_sdk-0.3.0a1.tar.gz
           SUMS
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
@@ -151,14 +151,14 @@ jobs:
           python -I - <<'PY'
           import json, pathlib, sys, urllib.request, importlib.metadata as md
           import pulso_sdk, pulso_core
-          wheel = "0b784fa8a2ee1d5767a2b9ac3accfb5c628c92fa4f5047520e96eed4edeb71fa"
-          source = "ea30a02cfd41dcd2920ea73be603d28a0ed8917c030132f8c36b19640ec2080d"
-          info = json.load(urllib.request.urlopen("https://pypi.org/pypi/pulso-desktop-sdk/0.2.0a5/json"))
+          wheel = "c9762ade4e5b82b0d1df1b7c932b2c085dd1610406f89e3ad690320688ab7f3b"
+          source = "1d290b3fa7d4655885ca7dd0627c7b79034c5e25dd2675b094be0a4f4aa5685a"
+          info = json.load(urllib.request.urlopen("https://pypi.org/pypi/pulso-desktop-sdk/0.3.0a1/json"))
           assert {u["digests"]["sha256"] for u in info["urls"]} == {wheel, source}
           row, = json.load(open("install.json"))["install"]
           assert row["download_info"]["archive_info"]["hashes"]["sha256"] == wheel
           dist = md.distribution("pulso-desktop-sdk")
-          assert dist.version == pulso_sdk.__version__ == "0.2.0a5"
+          assert dist.version == pulso_sdk.__version__ == "0.3.0a1"
           for module in (pulso_sdk, pulso_core):
               path = pathlib.Path(module.__file__).resolve()
               assert path.is_relative_to(pathlib.Path(sys.prefix).resolve())
@@ -166,3 +166,4 @@ jobs:
               print(dist.version, path)
           PY
           python -I -m pulso_sdk demo
+          python -I -m pulso_sdk agent-demo
