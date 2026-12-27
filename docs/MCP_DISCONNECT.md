@@ -6,7 +6,7 @@ No desktop, listener, model key or personal data is needed.
 
 ## Run on CPython 3.12
 
-Use the [wheel installation](../README.md#install-in-a-fresh-environment)
+Use the [PyPI installation](../README.md#install-from-pypi)
 in a new environment. From a matching source checkout, with that environment
 active, run the following commands. Only installation uses the network.
 
@@ -67,5 +67,5 @@ See [capabilities](COMPATIBILITY.md) and [security](../SECURITY.md).
   delivery, then inspect the application separately. A successful HTTP status
   cannot verify an effect.
 - **Release unavailable** — use the source quickstart or rebuild following the
-  [README](../README.md). For registry installs only after publication, use
+  [README](../README.md), or install directly from PyPI with
   `python -m pip install --pre pulso-desktop-sdk` and verify the selected version.
