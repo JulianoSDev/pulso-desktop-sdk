@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0a1 · Unreleased (branch `codex/v0.3.0a1-execution-brain`)
+## 0.3.0a1 · 2026-12-27
 
 - **Deterministic Execution Brain (`pulso_sdk.agent`):** added zero-dependency
   6-phase `ExecutionLoop` (`OBSERVE -> PLAN -> GUARD -> ACT -> VERIFY -> RECOVER`),

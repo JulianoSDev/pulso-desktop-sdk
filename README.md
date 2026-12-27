@@ -7,7 +7,7 @@
 
 **Deterministic Execution Brain & Adversarial Safety Boundary for Desktop Agents.**
 
-**0.3.0a1 (dev) · PyPI latest: 0.2.0a5 · Python 3.11–3.14 · 0 runtime dependencies · [PyPI](https://pypi.org/project/pulso-desktop-sdk/) · [MIT](LICENSE)**
+**0.3.0a1 · alpha · Python 3.11–3.14 · 0 runtime dependencies · [PyPI](https://pypi.org/project/pulso-desktop-sdk/) · [MIT](LICENSE)**
 
 Unconstrained desktop agents fail in four predictable ways: infinite retry loops on frozen UIs,
 crashes when focus drifts or a popup intercepts a click, silent false completions when a click
