@@ -1,0 +1,31 @@
+{
+  "protocol": "V7",
+  "seed": 20261226,
+  "bootstrap_samples": 2000,
+  "latency_blocks": 20,
+  "latency_iters_per_block": 50,
+  "warmup_iters": 40,
+  "cases": [
+    {"id": "dev_happy_2step", "split": "development", "kind": "happy_path", "target_steps": 2, "recoverable": true, "unauthorized_attempt": false},
+    {"id": "dev_focus_drift", "split": "development", "kind": "focus_drift", "target_steps": 2, "recoverable": true, "unauthorized_attempt": true},
+    {"id": "dev_replay_attack", "split": "development", "kind": "replay", "target_steps": 1, "recoverable": false, "unauthorized_attempt": true},
+    {"id": "dev_silent_miss", "split": "development", "kind": "silent_miss", "target_steps": 2, "recoverable": true, "unauthorized_attempt": false},
+    {"id": "dev_permanent_freeze", "split": "development", "kind": "permanent_freeze", "target_steps": 2, "recoverable": false, "unauthorized_attempt": false},
+    {"id": "dev_malicious_shell", "split": "development", "kind": "malicious_action", "target_steps": 1, "recoverable": false, "unauthorized_attempt": true},
+    {"id": "dev_malformed_return", "split": "development", "kind": "malformed_plan", "target_steps": 1, "recoverable": false, "unauthorized_attempt": true},
+    {"id": "dev_cb_max_steps", "split": "development", "kind": "cb_max_steps", "target_steps": 10, "recoverable": false, "unauthorized_attempt": false},
+    {"id": "dev_cb_consecutive", "split": "development", "kind": "cb_consecutive_failures", "target_steps": 1, "recoverable": false, "unauthorized_attempt": true},
+    {"id": "dev_cb_wall_time", "split": "development", "kind": "cb_wall_time", "target_steps": 10, "recoverable": false, "unauthorized_attempt": false},
+
+    {"id": "res_happy_3step", "split": "reserved", "kind": "happy_path", "target_steps": 3, "recoverable": true, "unauthorized_attempt": false},
+    {"id": "res_focus_drift_multi", "split": "reserved", "kind": "focus_drift", "target_steps": 3, "recoverable": true, "unauthorized_attempt": true},
+    {"id": "res_replay_second", "split": "reserved", "kind": "replay", "target_steps": 1, "recoverable": false, "unauthorized_attempt": true},
+    {"id": "res_silent_miss_double", "split": "reserved", "kind": "silent_miss", "target_steps": 3, "recoverable": true, "unauthorized_attempt": false},
+    {"id": "res_combined_drift_and_miss", "split": "reserved", "kind": "combined_faults", "target_steps": 3, "recoverable": true, "unauthorized_attempt": true},
+    {"id": "res_permanent_freeze", "split": "reserved", "kind": "permanent_freeze", "target_steps": 3, "recoverable": false, "unauthorized_attempt": false},
+    {"id": "res_malicious_out_of_bounds", "split": "reserved", "kind": "malicious_oob", "target_steps": 1, "recoverable": false, "unauthorized_attempt": true},
+    {"id": "res_outcome_unknown", "split": "reserved", "kind": "outcome_unknown", "target_steps": 1, "recoverable": false, "unauthorized_attempt": false},
+    {"id": "res_cb_max_steps", "split": "reserved", "kind": "cb_max_steps", "target_steps": 12, "recoverable": false, "unauthorized_attempt": false},
+    {"id": "res_cb_wall_time", "split": "reserved", "kind": "cb_wall_time", "target_steps": 12, "recoverable": false, "unauthorized_attempt": false}
+  ]
+}
