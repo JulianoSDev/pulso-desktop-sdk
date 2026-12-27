@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pulso-desktop-sdk"
-version = "0.2.0a5"
-description = "Explicit-consent client and portable simulator for the Pulso Windows desktop core"
+version = "0.3.0a1"
+description = "Deterministic Execution Brain and explicit-consent safety boundary for desktop AI agents"
 readme = "docs/SDK.md"
 requires-python = ">=3.11"
 dependencies = []
@@ -20,7 +20,7 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/JulianoSDev/pulso-desktop-sdk"
 Issues = "https://github.com/JulianoSDev/pulso-desktop-sdk/issues"
-Documentation = "https://github.com/JulianoSDev/pulso-desktop-sdk/blob/v0.2.0a5/README.md"
+Documentation = "https://github.com/JulianoSDev/pulso-desktop-sdk/blob/main/README.md"
 
 [tool.setuptools]
 packages = ["pulso_sdk"]

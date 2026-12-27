@@ -1,6 +1,6 @@
 # Pulso Desktop SDK
 
-**Python 3.11+ · 0.2.0a5 · experimental.** A portable, standard-library-only host API for reviewing a single desktop action. Use the same agent adapter with the in-memory simulator or the matching Windows core. The package contains neither an executable nor a model client.
+**Python 3.11+ · 0.3.0a1 · experimental.** A portable, standard-library-only deterministic Execution Brain and explicit-consent safety boundary for desktop AI agents. Use the same host API and `ExecutionLoop` with the in-memory simulator or a matching Windows core. The package contains neither an executable nor a model client.
 
 ## Install and try
 
@@ -9,6 +9,7 @@ From a reviewed source directory run
 ```sh
 python -m pip install .
 python -m pulso_sdk demo
+python -m pulso_sdk agent-demo
 python -m pulso_sdk benchmark --iterations 200
 ```
 

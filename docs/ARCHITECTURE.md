@@ -45,3 +45,29 @@ state change or concurrent input can defeat the checks. Cancellation cannot
 undo an effect. Keep private application state out of planner messages and logs.
 
 See the [host API](SDK.md) and [worked example](MCP_QT.md).
+
+## Deterministic Execution Brain (`pulso_sdk.agent`)
+
+`ExecutionLoop` layers a deterministic 6-phase state machine on top of `SafeSession`:
+
+1. **`OBSERVE`** — `Observer.observe()` returns an immutable `WorldState(state_hash, active_window, timestamp_ns, metadata)`.
+2. **`PLAN`** — `Planner.plan(goal, state, history, last_feedback)` returns `PlanStep(action, expected_postcondition, rationale)`, `GoalComplete(summary)`, or `PlanAbort(reason)`. Any malformed return halts fail-closed (`ABORTED`).
+3. **`GUARD`** — `RC28Guard.authorize(step)` binds a fresh `SafeSession` observation, validates the closed action schema and optional `allowed_ops`, invokes the host-side `approver(proposal)`, and emits a single-use `Approval`. `ExecutionLoop` requires an `RC28Guard` instance and verifies `type(approval) is Approval` before `ACT`; there is no bypass path.
+4. **`ACT`** — `Executor.execute(approval, step)` (default: `SessionExecutor`) dispatches the single approved action. If `OutcomeUnknown` is raised, the loop emits `OUTCOME_UNKNOWN` and halts immediately (`ABORTED`) — never auto-retrying an uncertain effect.
+5. **`VERIFY`** — `Verifier.verify(before, after, expected_postcondition)` independently checks the post-action `WorldState` and returns `VerifyResult(ok, reason, observed_hash)`.
+6. **`RECOVER`** — Triggered on `GUARD_BLOCKED`, `POSTCONDITION_FAILED`, `EXECUTOR_ERROR`, or `STALL_DETECTED`. Re-observes the post-fault state, invokes an optional host-owned `recovery_hook(feedback, state)`, and feeds structured `StepFeedback` into the next `PLAN` turn.
+
+### Stall Detection and Circuit Breakers
+
+- **Stall detection:** tracks consecutive observations with an identical `state_hash`. At `stall_threshold`, emits `STALL_DETECTED` and injects recovery feedback to force an alternative plan. If state remains unchanged past `max_stall_recoveries`, terminates cleanly with `STALLED`.
+- **Circuit breakers:** enforces hard caps on `max_steps` (`CIRCUIT_OPEN`), `max_consecutive_failures` (`CIRCUIT_OPEN`), and `max_wall_time_s` (`TIMED_OUT`).
+
+### `ExecutionTrace` JSONL Schema
+
+Each phase appends an immutable `TraceEvent` serialized as one JSON object per line via `trace.to_jsonl()` (and round-trippable via `ExecutionTrace.from_jsonl()`):
+
+```json
+{"latency_us":58.6,"phase":"GUARD","reason":"selected window is not the unique foreground window","state_hash":"a1b2c3d4e5f6","status":"GUARD_BLOCKED","step_index":1,"timestamp_ns":123456789}
+```
+
+`trace.summary()` aggregates `status`, `total_steps`, `total_events`, `guard_blocks`, `postcondition_failures`, `stall_detections`, `recoveries`, `outcome_unknowns`, and `latency_p50_us` / `latency_p95_us` / `latency_p99_us`.

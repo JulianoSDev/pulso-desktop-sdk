@@ -38,11 +38,15 @@ jobs:
         if: matrix.python == '3.12'
       - run: python -m pip install --no-index --no-deps --pre --find-links dist pulso-desktop-sdk
       - run: python -m pip check
+      - run: python -I -m pulso_sdk demo
+      - run: python -I -m pulso_sdk agent-demo
+      - run: python -I examples/claude_agent_loop.py
       - run: python -I benchmarks/consent_model.py --output dist/model.jsonl
       - run: python -I benchmarks/consent_scenarios.py --split development --output dist/development.jsonl
       - run: python -I benchmarks/consent_scenarios.py --split validation --output dist/validation.jsonl
       - run: python -I benchmarks/consent_scenarios.py --split reserved --output dist/reserved.jsonl
       - run: python -I benchmarks/rc28.py --split all --output dist/rc28
+      - run: python -I benchmarks/v7_agent_eval.py --split all --output dist/v7
       - run: python -I examples/mcp_client.py
         if: matrix.python == '3.12'
       - run: python -I examples/computer_use.py

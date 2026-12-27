@@ -16,9 +16,9 @@ import zipfile
 from email.parser import BytesParser
 from pathlib import Path
 
-PACKAGE = {"pulso_sdk/py.typed", "pulso_sdk/broker.py", "pulso_sdk/mcp.py", "pulso_core.py", "pulso_sdk/__init__.py", "pulso_sdk/__main__.py",
-           "pulso_sdk/computer_use.py", "pulso_sdk/session.py", "pulso_sdk/simulator.py", "pulso_sdk/benchmark.py",
-           "pulso_sdk/anthropic_computer_use.py"}
+PACKAGE = {"pulso_sdk/py.typed", "pulso_sdk/agent.py", "pulso_sdk/broker.py", "pulso_sdk/mcp.py", "pulso_core.py",
+           "pulso_sdk/__init__.py", "pulso_sdk/__main__.py", "pulso_sdk/computer_use.py", "pulso_sdk/session.py",
+           "pulso_sdk/simulator.py", "pulso_sdk/benchmark.py", "pulso_sdk/anthropic_computer_use.py"}
 
 
 def check_wheel(wheel: Path) -> dict:
@@ -109,6 +109,11 @@ def exercise(artifact: Path, project: dict, *, wheelhouse: Path | None = None) -
         demo = subprocess.check_output([str(python), "-I", "-m", "pulso_sdk", "demo"], cwd=root, text=True, timeout=30)
         if "replay rejected" not in demo:
             raise RuntimeError("installed demo did not validate replay rejection")
+        agent_demo = subprocess.check_output(
+            [str(python), "-I", "-m", "pulso_sdk", "agent-demo"], cwd=root, text=True, timeout=30
+        )
+        if "GOAL_COMPLETED" not in agent_demo or "Unauthorized actions: 0" not in agent_demo:
+            raise RuntimeError("installed agent-demo did not validate recovery and zero unauthorized actions")
         report = json.loads(subprocess.check_output(
             [str(python), "-I", "-m", "pulso_sdk", "benchmark", "--iterations", "200"], cwd=root, text=True, timeout=30
         ))

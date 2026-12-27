@@ -5,36 +5,106 @@
 [![Python 3.11–3.14](https://img.shields.io/badge/python-3.11%E2%80%933.14-blue)](https://pypi.org/project/pulso-desktop-sdk/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-A provider-neutral authorization and verification layer for desktop actions proposed by AI agents.
+**Deterministic Execution Brain & Adversarial Safety Boundary for Desktop Agents.**
 
-**0.2.0a5 · alpha · Python 3.11–3.14 · [PyPI](https://pypi.org/project/pulso-desktop-sdk/) · [MIT](LICENSE)**
+**0.3.0a1 (dev) · PyPI latest: 0.2.0a5 · Python 3.11–3.14 · 0 runtime dependencies · [PyPI](https://pypi.org/project/pulso-desktop-sdk/) · [MIT](LICENSE)**
 
-Suppose a planner selects a button. While it is thinking, the document changes.
-The window can stay in exactly the same place. A trusted host can bind the proposal
-to the original document, require a separate decision, then verify the expected
-change against application state. The planner gets no approval tool.
+Unconstrained desktop agents fail in four predictable ways: infinite retry loops on frozen UIs,
+crashes when focus drifts or a popup intercepts a click, silent false completions when a click
+never changes application state, and unbounded step/time runaways. Pulso wraps any planner
+(Anthropic Computer Use, OpenAI Responses, MCP, or custom) in a deterministic **6-phase
+execution state machine** over an explicit-consent **RC28 safety boundary** — with zero
+mandatory dependencies.
 
 ```mermaid
 flowchart LR
-    P["Untrusted Planner<br/>(LLM / MCP Client)"] -->|1. propose action + view_id| B["ProposalBroker<br/>(single-use handle)"]
-    B -->|2. exact target, point & expected state| H["Trusted Host<br/>(out-of-band approval)"]
-    H -->|3. one-shot grant| S["SafeSession<br/>(re-check focus, geometry, app state)"]
-    S -->|4. dispatch single action| E["Executor / Simulator"]
-    E -->|5. independent readback| R{"Matches expected state?"}
-    R -->|Yes| OK["Verified"]
-    R -->|No / Lost ACK| UNK["OutcomeUnknown<br/>(stop — never auto-retry)"]
+    O["1. OBSERVE<br/>WorldState (hash, window)"] --> P["2. PLAN<br/>PlanStep / GoalComplete / Abort"]
+    P --> G["3. GUARD (RC28)<br/>Fresh binding + host approval"]
+    G -->|Approved| A["4. ACT<br/>Single-use grant dispatch"]
+    G -->|GUARD_BLOCKED| R["6. RECOVER<br/>Re-observe + structured feedback"]
+    A -->|OutcomeUnknown| STOP["HALT (ABORTED)<br/>Never auto-retry"]
+    A -->|Dispatched| V["5. VERIFY<br/>Independent postcondition check"]
+    V -->|OK| O
+    V -->|POSTCONDITION_FAILED| R
+    R -->|Stall / Circuit Breaker| TERM["STALLED / CIRCUIT_OPEN / TIMED_OUT"]
+    R -->|Replan| O
 ```
 
-### Measured adversarial baseline (`benchmarks/rc28.py`, 52 synthetic scenarios)
+### 15-line Quickstart (`ExecutionLoop` + `RC28Guard`)
 
-| Metric | Unguarded | Window-bound only (0.2.0a3) | Context-bound (0.2.0a5) |
+```python
+from pulso_sdk import (
+    ExecutionLoop, GoalComplete, PlanStep, RC28Guard,
+    SafeSession, Simulator, VerifyResult, WorldState,
+)
+
+desktop = Simulator()
+with SafeSession(desktop) as session:
+    guard = RC28Guard(session, target_hwnd=101, approver=lambda p: p.target_hwnd == 101, allowed_ops={"click"})
+    loop = ExecutionLoop(
+        observer=...,   # returns immutable WorldState(state_hash, active_window, timestamp_ns)
+        planner=...,    # returns PlanStep | GoalComplete | PlanAbort given (goal, state, history, last_feedback)
+        guard=guard,    # mandatory RC28 boundary — no bypass path
+        verifier=...,   # independent postcondition check returning VerifyResult(ok, reason, observed_hash)
+        max_steps=12, max_consecutive_failures=4, stall_threshold=2,
+    )
+    result = loop.run("Complete multi-step workflow safely")
+```
+
+### Try `agent-demo` offline (< 1 second, zero API keys)
+
+```sh
+python -I -m pulso_sdk agent-demo          # human-readable fault-recovery trace
+python -I -m pulso_sdk agent-demo --jsonl  # deterministic JSONL trace for replay/audit
+```
+
+```text
+Pulso Execution Brain - Deterministic Agent Demo (offline simulator)
+------------------------------------------------------------------------
+  step 00 | PLAN    | PLANNED              |    16.0 us | step 1: open workspace panel
+  step 00 | VERIFY  | VERIFIED             |    29.5 us | stage advanced to 1
+  step 01 | PLAN    | PLANNED              |    14.5 us | step 2: select target control
+  step 01 | GUARD   | GUARD_BLOCKED        |    58.6 us | selected window is not the unique foreground window
+  step 01 | RECOVER | RECOVERED            |    24.1 us | GUARD_BLOCKED: selected window is not the unique foreground window
+  step 02 | PLAN    | PLANNED              |     6.1 us | step 2: select target control (after focus-drift recovery)
+  step 02 | VERIFY  | VERIFIED             |    23.0 us | stage advanced to 2
+  step 03 | PLAN    | PLANNED              |     6.1 us | step 3: click primary confirm button
+  step 03 | VERIFY  | POSTCONDITION_FAILED |    20.5 us | expected stage=3, observed stage=2
+  step 03 | RECOVER | REPLAN               |    10.8 us | POSTCONDITION_FAILED: expected stage=3, observed stage=2
+  step 04 | PLAN    | PLANNED              |     7.4 us | step 3: retry via alternate confirm button
+  step 04 | VERIFY  | VERIFIED             |    14.7 us | stage advanced to 3
+  step 05 | PLAN    | PLANNED              |     5.9 us | step 4: commit and advance focus
+  step 05 | VERIFY  | VERIFIED             |    15.8 us | stage advanced to 4
+  step 06 | PLAN    | GOAL_COMPLETED       |     6.1 us | 4-step desktop workflow completed and independently verified
+------------------------------------------------------------------------
+Status: GOAL_COMPLETED | Steps executed: 5 | Guard blocks: 1 | Verify failures: 1 | Recoveries: 2
+Median step latency: 201.0 us (p95: 434.5 us) | Unauthorized actions: 0 | No real desktop input sent.
+```
+
+### Measured Benchmarks (reproducible synthetic fixtures)
+
+**1. Execution Brain Recovery & Bounds (`benchmarks/v7_agent_eval.py`, 20 frozen cases: 10 development + 10 reserved)**
+
+| Metric | Arm A: Naive Unguarded | Arm B: RC28 Fail-Stop | Arm C: RC28 + `ExecutionLoop` (`0.3.0a1`) |
+|---|---:|---:|---:|
+| Unauthorized effects (all cases) | 304 | **0** | **0** |
+| Fault-injected tasks completed | 2 / 5 | 0 / 5 | **5 / 5** |
+| Recoverable tasks completed (total) | 4 / 7 | 2 / 7 | **7 / 7** |
+| Stall bounded termination | 0 / 2 (12 runaways) | 2 / 2 (0 runaways) | **2 / 2 `STALLED` (0 runaways)** |
+| JSONL trace round-trip integrity | n/a | n/a | **20 / 20** |
+
+*Paired orchestration overhead (`ExecutionLoop` vs bare RC28, 1,000 alternating samples across 20 blocks):* **+34.80 µs median** (95% block-bootstrap CI: **34.40 – 36.00 µs**; p50 `159.95 µs` vs `124.50 µs`).
+
+**2. RC28 Adversarial Boundary (`benchmarks/rc28.py`, 52 synthetic scenarios)**
+
+| Metric | Unguarded | Window-bound only (0.2.0a3) | Context-bound (0.2.0a5 / 0.3.0a1) |
 |---|---:|---:|---:|
 | Unauthorized effects before final observable check | 37 / 39 | 5 / 39 | **0 / 39** |
 | Unauthorized effects including post-check races | 40 / 42 | 8 / 42 | **3 / 42** *(3 / 3 detected)* |
 | Legitimate tasks completed | 6 / 6 | 6 / 6 | **6 / 6** |
 | Replayed approvals rejected | 0 / 4 | 4 / 4 | **4 / 4** |
 
-> All numbers above come from locally authored synthetic fixtures reproduced by `python -I benchmarks/rc28.py --split all --output results/all`, not field production benchmarks. Post-check races still occur and raise `OutcomeUnknown` rather than being prevented atomically.
+> All numbers above come from locally authored synthetic fixtures (`benchmarks/v7_agent_eval.py` and `benchmarks/rc28.py`), not field production benchmarks. Post-check races still occur and raise `OutcomeUnknown` (halting fail-closed without auto-retry). Live Anthropic inference remains `NOT_TESTED`.
 
 ## Install from PyPI
 
