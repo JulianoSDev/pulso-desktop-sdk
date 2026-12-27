@@ -1,5 +1,23 @@
-"""A small, explicit-consent client for Pulso's native desktop protocol."""
+"""A small, explicit-consent client and deterministic execution runtime for desktop agents."""
 
+from .agent import (
+    ExecutionLoop,
+    ExecutionTrace,
+    Executor,
+    GoalComplete,
+    LoopResult,
+    Observer,
+    PlanAbort,
+    Planner,
+    PlanStep,
+    RC28Guard,
+    SessionExecutor,
+    StepFeedback,
+    TraceEvent,
+    Verifier,
+    VerifyResult,
+    WorldState,
+)
 from .broker import ProposalBroker
 from .session import (
     Action,
@@ -15,18 +33,34 @@ from .session import (
 )
 from .simulator import Simulator
 
-__version__ = "0.2.0a5"
+__version__ = "0.3.0a1"
 __all__ = [
     "Action",
     "Approval",
     "ApprovalError",
     "CoreError",
+    "ExecutionLoop",
+    "ExecutionTrace",
+    "Executor",
+    "GoalComplete",
+    "LoopResult",
     "Observation",
+    "Observer",
     "OutcomeUnknown",
+    "PlanAbort",
+    "PlanStep",
+    "Planner",
     "Proposal",
     "ProposalBroker",
+    "RC28Guard",
     "SafeSession",
+    "SessionExecutor",
     "Simulator",
+    "StepFeedback",
+    "TraceEvent",
     "Transport",
+    "Verifier",
+    "VerifyResult",
     "Window",
+    "WorldState",
 ]
