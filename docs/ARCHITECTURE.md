@@ -4,6 +4,26 @@ The trusted host selects a target and an operation allowlist. It owns the
 transport, application reader, clock, approval interface and session. Keep
 untrusted code in a separate process without access to those resources.
 
+```mermaid
+sequenceDiagram
+    participant Planner as Untrusted Planner / Agent
+    participant Host as Trusted Host + SafeSession
+    participant App as Target Application / Reader
+
+    Host->>App: observe(window, geometry, epoch, app witness)
+    Host->>Planner: single-use view_id + allowed ops
+    Planner->>Host: propose(view_id, action)
+    Host->>Host: out-of-band human decision (grant or deny)
+    Host->>App: re-check focus, geometry, app witness & expiry
+    Host->>App: execute single action (consumes grant, invalidates siblings)
+    Host->>App: independent readback vs expected_context
+    alt matches expected state
+        Host-->>Planner: verified
+    else mismatch or lost ACK
+        Host-->>Planner: OutcomeUnknown (stop, no automatic replay)
+    end
+```
+
 1. Before inference, SafeSession observes a window, process birth, input epoch,
    geometry, deadline and optional application witness. ProposalBroker returns
    a single-use view ID, geometry and allowed operations to the planner.

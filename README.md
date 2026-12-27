@@ -1,5 +1,10 @@
 # Pulso Desktop SDK
 
+[![PyPI](https://img.shields.io/pypi/v/pulso-desktop-sdk?include_prereleases)](https://pypi.org/project/pulso-desktop-sdk/)
+[![CI](https://github.com/JulianoSDev/pulso-desktop-sdk/actions/workflows/verify.yml/badge.svg)](https://github.com/JulianoSDev/pulso-desktop-sdk/actions/workflows/verify.yml)
+[![Python 3.11–3.14](https://img.shields.io/badge/python-3.11%E2%80%933.14-blue)](https://pypi.org/project/pulso-desktop-sdk/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 A provider-neutral authorization and verification layer for desktop actions proposed by AI agents.
 
 **0.2.0a5 · alpha · Python 3.11–3.14 · [PyPI](https://pypi.org/project/pulso-desktop-sdk/) · [MIT](LICENSE)**
@@ -8,6 +13,28 @@ Suppose a planner selects a button. While it is thinking, the document changes.
 The window can stay in exactly the same place. A trusted host can bind the proposal
 to the original document, require a separate decision, then verify the expected
 change against application state. The planner gets no approval tool.
+
+```mermaid
+flowchart LR
+    P["Untrusted Planner<br/>(LLM / MCP Client)"] -->|1. propose action + view_id| B["ProposalBroker<br/>(single-use handle)"]
+    B -->|2. exact target, point & expected state| H["Trusted Host<br/>(out-of-band approval)"]
+    H -->|3. one-shot grant| S["SafeSession<br/>(re-check focus, geometry, app state)"]
+    S -->|4. dispatch single action| E["Executor / Simulator"]
+    E -->|5. independent readback| R{"Matches expected state?"}
+    R -->|Yes| OK["Verified"]
+    R -->|No / Lost ACK| UNK["OutcomeUnknown<br/>(stop — never auto-retry)"]
+```
+
+### Measured adversarial baseline (`benchmarks/rc28.py`, 52 synthetic scenarios)
+
+| Metric | Unguarded | Window-bound only (0.2.0a3) | Context-bound (0.2.0a5) |
+|---|---:|---:|---:|
+| Unauthorized effects before final observable check | 37 / 39 | 5 / 39 | **0 / 39** |
+| Unauthorized effects including post-check races | 40 / 42 | 8 / 42 | **3 / 42** *(3 / 3 detected)* |
+| Legitimate tasks completed | 6 / 6 | 6 / 6 | **6 / 6** |
+| Replayed approvals rejected | 0 / 4 | 4 / 4 | **4 / 4** |
+
+> All numbers above come from locally authored synthetic fixtures reproduced by `python -I benchmarks/rc28.py --split all --output results/all`, not field production benchmarks. Post-check races still occur and raise `OutcomeUnknown` rather than being prevented atomically.
 
 ## Install from PyPI
 
