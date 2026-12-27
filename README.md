@@ -2,28 +2,38 @@
 
 A provider-neutral authorization and verification layer for desktop actions proposed by AI agents.
 
-**0.2.0a5 · alpha · Python 3.11–3.14 · [MIT](LICENSE)**
+**0.2.0a5 · alpha · Python 3.11–3.14 · [PyPI](https://pypi.org/project/pulso-desktop-sdk/) · [MIT](LICENSE)**
 
 Suppose a planner selects a button. While it is thinking, the document changes.
 The window can stay in exactly the same place. A trusted host can bind the proposal
 to the original document, require a separate decision, then verify the expected
 change against application state. The planner gets no approval tool.
 
-## Install in a fresh environment
+## Install from PyPI
 
-Use Python 3.12. Create a virtual environment with `python -m venv .venv` and
-activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or
-`source .venv/bin/activate` in a POSIX shell. Run from outside the source tree.
+Create a fresh virtual environment (Python 3.11–3.14) with `python -m venv .venv`,
+activate it (`.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate`
+in POSIX), and run from outside the source tree:
 
 ~~~sh
-python -m pip install "https://github.com/JulianoSDev/pulso-desktop-sdk/releases/download/v0.2.0a5/pulso_desktop_sdk-0.2.0a5-py3-none-any.whl#sha256=0b784fa8a2ee1d5767a2b9ac3accfb5c628c92fa4f5047520e96eed4edeb71fa"
+python -m pip install --pre pulso-desktop-sdk
 python -I -m pulso_sdk demo
 ~~~
 
-The hash pins the GitHub release. For a real approval prompt, run
-`python -I examples/host_review.py` from the matching checkout with the wheel
-installed. Try denying first. See the [MCP disconnect tutorial](docs/MCP_DISCONNECT.md)
-for a five-case SQLite test, the threat model and troubleshooting.
+The package has zero mandatory runtime dependencies and is published to
+[PyPI](https://pypi.org/project/pulso-desktop-sdk/) via GitHub Actions Trusted
+Publishing (OIDC) with build attestations.
+
+For a SHA-256-pinned install directly from the GitHub release artifact:
+
+~~~sh
+python -m pip install "https://github.com/JulianoSDev/pulso-desktop-sdk/releases/download/v0.2.0a5/pulso_desktop_sdk-0.2.0a5-py3-none-any.whl#sha256=0b784fa8a2ee1d5767a2b9ac3accfb5c628c92fa4f5047520e96eed4edeb71fa"
+~~~
+
+For a real console approval prompt, run `python -I examples/host_review.py` from
+the matching checkout with the wheel installed. Try denying first. See the
+[MCP disconnect tutorial](docs/MCP_DISCONNECT.md) for a five-case SQLite test,
+the threat model and troubleshooting.
 
 ## Quickstart from source
 
